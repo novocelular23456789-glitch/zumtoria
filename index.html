@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Histórias de Zumbir</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:"Poppins",Arial,sans-serif;background:#f9f5f0;color:#333;}
+header{background:linear-gradient(90deg,#ffb347,#ffcc33);color:#fff;text-align:center;padding:2rem 1rem;box-shadow:0 3px 10px rgba(0,0,0,0.2);}
+header h1{margin:0;font-size:2rem;}
+header p{margin:.5rem 0 1rem;font-size:1rem;}
+nav{display:grid;grid-template-columns:1fr 1fr;gap:1rem;justify-content:center;max-width:500px;margin:1rem auto;}
+nav button{background:#ffcc33;color:#000;border:none;padding:1rem;font-weight:600;border-radius:15px;cursor:pointer;transition:.3s;font-size:1rem;}
+nav button:hover,nav button.active{background:#ffa500;color:#fff;transform:scale(1.05);}
+main{padding:2rem;}
+#objetivo{text-align:center;margin-bottom:2rem;}
+#objetivo h2{color:#ff9900;margin-bottom:1rem;}
+#objetivo p{max-width:800px;margin:0.5rem auto;font-size:1rem;line-height:1.5;}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;}
+.card{background:#fff;border-radius:15px;box-shadow:0 4px 10px rgba(0,0,0,0.1);cursor:pointer;transition:.3s;text-align:center;padding:1rem;}
+.card:hover{transform:scale(1.03);}
+.card img{width:100%;height:200px;object-fit:cover;border-radius:10px;}
+.card h3{margin:.5rem 0;color:#ff9900;}
+.card p{font-size:.9rem;margin:0.3rem 0;}
+#modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:.3s;}
+#modalContent{background:#fff;padding:2rem;border-radius:15px;max-width:500px;width:90%;position:relative;text-align:center;}
+#modalContent img{width:100%;height:250px;object-fit:cover;border-radius:10px;}
+#modalContent h3{margin:1rem 0;color:#ff9900;}
+#modalContent p{margin:0.5rem 0;}
+#modalClose{position:absolute;top:10px;right:15px;font-size:1.5rem;font-weight:bold;cursor:pointer;}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Histórias de Zumbir</h1>
+  <p>Uma biblioteca digital de grandes personalidades</p>
+  <nav>
+    <button class="tab-btn active" data-tab="politicos">Políticos</button>
+    <button class="tab-btn" data-tab="cientistas">Cientistas</button>
+    <button class="tab-btn" data-tab="artistas">Artistas</button>
+    <button class="tab-btn" data-tab="jogadores">Jogadores</button>
+  </nav>
+</header>
+
+<main>
+  <section id="objetivo">
+    <h2>Inspire-se com vidas que transformaram o mundo</h2>
+    <p>O Histórias de Zumbir é uma biblioteca digital dedicada a celebrar pessoas que deixaram sua marca na história. Aqui, você encontra biografias de políticos, artistas, cientistas e jogadores que inspiram coragem, talento e superação. Explore, descubra e deixe-se inspirar por quem fez a diferença no mundo.</p>
+  </section>
+
+  <section id="biografias" class="grid"></section>
+</main>
+
+<div id="modal">
+  <div id="modalContent">
+    <span id="modalClose">&times;</span>
+    <img src="" alt="">
+    <h3></h3>
+    <p id="anos"></p>
+    <p id="descricao"></p>
+  </div>
+</div>
+
+<script>
+// ======== DADOS UNIFICADOS ========
+const biografias = {
+  politicos: [
+    {"nome":"Nelson Mandela","anos":"1918–2013","descricao":"Líder sul-africano que lutou contra o apartheid e se tornou símbolo mundial de paz e justiça.","imagem":"imagens/mandela.jpg"},
+    {"nome":"Barack Obama","anos":"1961–presente","descricao":"44º presidente dos Estados Unidos e primeiro afro-americano a ocupar o cargo, símbolo da igualdade racial.","imagem":"imagens/obama.jpg"},
+    {"nome":"Martin Luther King Jr.","anos":"1929–1968","descricao":"Líder do movimento dos direitos civis nos EUA, defensor da justiça e da não violência.","imagem":"imagens/mlk.jpg"},
+    {"nome":"Kwame Nkrumah","anos":"1909–1972","descricao":"Primeiro presidente de Gana, símbolo da independência africana e da luta anticolonial.","imagem":"imagens/nkrumah.jpg"},
+    {"nome":"Ellen Johnson Sirleaf","anos":"1938–presente","descricao":"Primeira mulher presidente da África, vencedora do Nobel da Paz e líder na reconstrução da Libéria.","imagem":"imagens/sirleaf.jpg"}
+    // ... você pode adicionar mais 15 biografias aqui
+  ],
+  cientistas: [
+    {"nome":"Katherine Johnson","anos":"1918–2020","descricao":"Matemática da NASA cujos cálculos foram essenciais para as missões espaciais norte-americanas.","imagem":"imagens/katherine.jpg"},
+    {"nome":"Mae Jemison","anos":"1956–presente","descricao":"Primeira mulher negra a ir ao espaço, médica e engenheira.","imagem":"imagens/mae.jpg"},
+    {"nome":"George Washington Carver","anos":"1864–1943","descricao":"Agrônomo e inventor americano que revolucionou a agricultura no sul dos EUA.","imagem":"imagens/carver.jpg"}
+    // ... mais biografias
+  ],
+  artistas: [
+    {"nome":"Beyoncé","anos":"1981–presente","descricao":"Cantora e produtora norte-americana, ícone mundial do empoderamento negro e feminino.","imagem":"imagens/beyonce.jpg"},
+    {"nome":"Bob Marley","anos":"1945–1981","descricao":"Cantor jamaicano que difundiu o reggae e a filosofia rastafári.","imagem":"imagens/marley.jpg"},
+    {"nome":"Chadwick Boseman","anos":"1976–2020","descricao":"Ator norte-americano, eternizado como Pantera Negra, símbolo de representatividade e orgulho negro.","imagem":"imagens/chadwick.jpg"}
+    // ... mais biografias
+  ],
+  jogadores: [
+    {"nome":"Pelé","anos":"1940–2022","descricao":"Considerado o maior jogador de futebol de todos os tempos, tricampeão mundial pela Seleção Brasileira.","imagem":"imagens/pele.jpg"},
+    {"nome":"Marta Vieira da Silva","anos":"1986–presente","descricao":"Maior jogadora de futebol da história, seis vezes eleita a melhor do mundo pela FIFA.","imagem":"imagens/marta.jpg"},
+    {"nome":"Usain Bolt","anos":"1986–presente","descricao":"Velocista jamaicano, homem mais rápido do mundo, dono de oito medalhas de ouro olímpicas.","imagem":"imagens/bolt.jpg"}
+    // ... mais biografias
+  ]
+};
+
+// ======== FUNÇÕES ========
+let categoriaAtiva = 'politicos';
+const container = document.getElementById('biografias');
+const tabs = document.querySelectorAll('.tab-btn');
+
+function renderizar() {
+  container.innerHTML = '';
+  biografias[categoriaAtiva].forEach(b => {
+    const card = document.createElement('div');
+    card.className = 'card';
+    card.innerHTML = `<img src="${b.imagem}" alt="${b.nome}"><h3>${b.nome}</h3>`;
+    card.addEventListener('click', () => abrirModal(b));
+    container.appendChild(card);
+  });
+}
+
+tabs.forEach(tab => {
+  tab.addEventListener('click', () => {
+    tabs.forEach(t => t.classList.remove('active'));
+    tab.classList.add('active');
+    categoriaAtiva = tab.dataset.tab;
+    renderizar();
+    window.scrollTo({top:0, behavior:'smooth'});
+  });
+});
+
+// ======== MODAL ========
+const modal = document.getElementById('modal');
+const modalClose = document.getElementById('modalClose');
+const modalImg = modal.querySelector('img');
+const modalTitulo = modal.querySelector('h3');
+const modalAnos = document.getElementById('anos');
+const modalDesc = document.getElementById('descricao');
+
+function abrirModal(b) {
+  modalImg.src = b.imagem;
+  modalTitulo.textContent = b.nome;
+  modalAnos.textContent = b.anos;
+  modalDesc.textContent = b.descricao;
+  modal.style.opacity = 1;
+  modal.style.pointerEvents = 'auto';
+}
+
+modalClose.addEventListener('click', () => {
+  modal.style.opacity = 0;
+  modal.style.pointerEvents = 'none';
+});
+
+window.addEventListener('click', e => {
+  if(e.target == modal) {
+    modal.style.opacity = 0;
+    modal.style.pointerEvents = 'none';
+  }
+});
+
+// ======== INICIAL ========
+renderizar();
+</script>
+
+</body>
+</html>
